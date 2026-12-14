@@ -1,18 +1,19 @@
 buildscript {
     repositories {
-        jcenter()
+        gradlePluginPortal()
+        mavenCentral()
     }
     dependencies {
-        classpath 'com.netflix.nebula:gradle-ospackage-plugin:5.3.0'    // RPM & DEB support
-        classpath 'edu.sc.seis.gradle:launch4j:2.4.4'
-        classpath 'net.sf.proguard:proguard-gradle:6.1.0'
+        classpath 'com.netflix.nebula:gradle-ospackage-plugin:11.11.2'
+        classpath 'edu.sc.seis.launch4j:edu.sc.seis.launch4j.gradle.plugin:4.0.0'
+        classpath 'com.guardsquare:proguard-gradle:7.6.1'
     }
 }
 
 apply plugin: 'java'
 apply plugin: 'distribution'
 apply plugin: 'edu.sc.seis.launch4j'
-apply plugin: 'nebula.ospackage'
+apply plugin: 'com.netflix.nebula.ospackage'
 
 // Common configuration //
 rootProject.version='1.6.6'
@@ -31,12 +32,13 @@ allprojects {
     }
 
     repositories {
-        jcenter()
+        mavenCentral()
+        maven { url 'https://maven.aliyun.com/repository/jcenter' }
     }
 
     configurations {
         provided
-        compile.extendsFrom provided
+        implementation.extendsFrom provided
     }
 }
 
@@ -63,7 +65,7 @@ jar {
     subprojects.each { subproject ->
         from subproject.sourceSets.main.output.classesDirs
         from subproject.sourceSets.main.output.resourcesDir
-        deps += subproject.configurations.runtime - subproject.configurations.provided
+        deps += subproject.configurations.runtimeClasspath - subproject.configurations.provided
     }
     subprojects.each { subproject ->
         deps -= subproject.jar.archivePath
@@ -102,22 +104,23 @@ jar {
 // Minify JAR file //
 task proguard(type: proguard.gradle.ProGuardTask, dependsOn: 'jar') {
     configuration 'src/proguard/resources/proguard.config.txt'
-    injars jar.archivePath
+    injars jar.archiveFile.get().asFile
     outjars 'build/libs/' + project.name + '-' + project.version + '-min.jar'
-    libraryjars System.getProperty('java.home') + '/lib/rt.jar'
-    libraryjars System.getProperty('java.home') + '/jmods/'
+    libraryjars fileTree(dir: System.getProperty('java.home') + '/jmods', include: ['*.jmod'])
 }
 
 // Java executable wrapper for Windows //
 launch4j {
     createExe.dependsOn 'proguard'
 
-    version = textVersion = project.version
-    fileDescription = productName = 'JD-GUI'
-    errTitle 'JD-GUI Windows Wrapper'
-    copyright 'JD-GUI (C) 2008-2019 Emmanuel Dupuy'
-    icon projectDir.path + '/src/launch4j/resources/images/jd-gui.ico'
-    jar projectDir.path + '/' + proguard.outJarFiles[0]
+    version = project.version
+    textVersion = project.version
+    fileDescription = 'JD-GUI'
+    productName = 'JD-GUI'
+    errTitle = 'JD-GUI Windows Wrapper'
+    copyright = 'JD-GUI (C) 2008-2019 Emmanuel Dupuy'
+    icon = projectDir.path + '/src/launch4j/resources/images/jd-gui.ico'
+    jarFiles = files(projectDir.path + '/' + proguard.outJarFiles[0])
     bundledJrePath = '%JAVA_HOME%'
 }
 
