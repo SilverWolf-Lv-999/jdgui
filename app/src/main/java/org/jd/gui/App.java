@@ -13,6 +13,8 @@ import org.jd.gui.service.configuration.ConfigurationPersister;
 import org.jd.gui.service.configuration.ConfigurationPersisterService;
 import org.jd.gui.util.exception.ExceptionUtil;
 import org.jd.gui.util.net.InterProcessCommunicationUtil;
+import org.jd.gui.utility.ThemeUtility;
+import org.jd.gui.utility.LanguageUtility;
 
 import javax.swing.*;
 import java.io.File;
@@ -56,6 +58,9 @@ public class App {
                     assert ExceptionUtil.printStackTrace(ee);
                 }
            }
+
+            ThemeUtility.apply(configuration.getPreferences().getOrDefault("DisplayPreferences.theme", "Light"));
+            LanguageUtility.setLanguage(configuration.getPreferences().getOrDefault("DisplayPreferences.language", "en"));
 
             // Create main controller and show main frame
             controller = new MainController(configuration);

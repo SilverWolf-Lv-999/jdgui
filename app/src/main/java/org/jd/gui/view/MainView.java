@@ -14,6 +14,7 @@ import org.jd.gui.model.configuration.Configuration;
 import org.jd.gui.model.history.History;
 import org.jd.gui.service.platform.PlatformService;
 import org.jd.gui.util.exception.ExceptionUtil;
+import org.jd.gui.utility.LanguageUtility;
 import org.jd.gui.view.component.IconButton;
 import org.jd.gui.view.component.panel.MainTabbedPanel;
 
@@ -273,7 +274,7 @@ public class MainView<T extends JComponent & UriGettable> implements UriOpenable
                         invokeLater(() -> {
                             if (page == null) {
                                 // Update title
-                                mainFrame.setTitle("Java Decompiler");
+                                mainFrame.setTitle(LanguageUtility.translate("Java Decompiler"));
                                 // Update menu
                                 saveAction.setEnabled(false);
                                 copyAction.setEnabled(false);
@@ -287,7 +288,7 @@ public class MainView<T extends JComponent & UriGettable> implements UriOpenable
                                 String path = page.getUri().getPath();
                                 int index = path.lastIndexOf('/');
                                 String name = (index == -1) ? path : path.substring(index + 1);
-                                mainFrame.setTitle((name != null) ? name + " - Java Decompiler" : "Java Decompiler");
+                                mainFrame.setTitle(LanguageUtility.translate((name != null) ? name + " - Java Decompiler" : "Java Decompiler"));
                                 // Update history
                                 history.add(page.getUri());
                                 // Update history actions

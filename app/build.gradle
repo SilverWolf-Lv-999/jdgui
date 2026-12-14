@@ -2,6 +2,8 @@ apply plugin: 'java'
 
 dependencies {
     provided 'com.yuvimasory:orange-extensions:1.3.0'   // OSX support
+    implementation 'com.formdev:flatlaf:3.6'
+    implementation 'net.java.dev.jna:jna-platform:5.17.0'
     implementation project(':api')
     runtimeOnly project(':services')
 }

@@ -30,6 +30,8 @@ import org.jd.gui.spi.*;
 import org.jd.gui.util.exception.ExceptionUtil;
 import org.jd.gui.util.net.UriUtil;
 import org.jd.gui.util.swing.SwingUtil;
+import org.jd.gui.utility.LanguageUtility;
+import org.jd.gui.utility.ThemeUtility;
 import org.jd.gui.view.MainView;
 
 import javax.swing.*;
@@ -388,6 +390,8 @@ public class MainController implements API {
     @SuppressWarnings("unchecked")
     protected void onPreferences() {
         preferencesController.show(() -> {
+            ThemeUtility.apply(configuration.getPreferences().getOrDefault("DisplayPreferences.theme", "Light"));
+            LanguageUtility.setLanguage(configuration.getPreferences().getOrDefault("DisplayPreferences.language", "en"));
             checkPreferencesChange(currentPage);
             mainView.preferencesChanged(getPreferences());
         });
