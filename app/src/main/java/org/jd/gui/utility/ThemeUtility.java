@@ -8,10 +8,8 @@ import com.sun.jna.platform.win32.WinNT;
 import com.sun.jna.platform.win32.WinReg;
 
 import javax.swing.*;
+import javax.swing.border.TitledBorder;
 import java.awt.*;
-import java.awt.event.AWTEventListener;
-import java.awt.event.ContainerEvent;
-import java.awt.event.WindowEvent;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class ThemeUtility {
@@ -19,22 +17,9 @@ public final class ThemeUtility {
     protected static volatile String theme = "Light";
     protected static volatile boolean darkTheme;
     protected static final AtomicBoolean watcherStarted = new AtomicBoolean();
-    protected static final AtomicBoolean componentListenerStarted = new AtomicBoolean();
 
     public static void apply(String selectedTheme) {
         theme = selectedTheme;
-        if (componentListenerStarted.compareAndSet(false, true)) {
-            Toolkit.getDefaultToolkit().addAWTEventListener(event -> {
-                if (event instanceof WindowEvent && event.getID() == WindowEvent.WINDOW_OPENED) {
-                    applyEditorColors((Window)event.getSource(), darkTheme);
-                } else if (event instanceof ContainerEvent && event.getID() == ContainerEvent.COMPONENT_ADDED) {
-                    Component child = ((ContainerEvent)event).getChild();
-                    if (child instanceof JTextArea) {
-                        applyEditorColors(child, darkTheme);
-                    }
-                }
-            }, AWTEvent.WINDOW_EVENT_MASK | AWTEvent.CONTAINER_EVENT_MASK);
-        }
         if ("System".equals(selectedTheme) && isWindows()) {
             startWindowsThemeWatcher();
         }
@@ -57,11 +42,12 @@ public final class ThemeUtility {
 
     protected static void applyLookAndFeel(boolean dark) {
         try {
-            darkTheme = dark;
             UIManager.setLookAndFeel(dark ? new FlatDarkLaf() : new FlatLightLaf());
+            darkTheme = dark;
+            UIManager.put("JDGUI.darkTheme", Boolean.valueOf(dark));
             for (Window window : Window.getWindows()) {
                 SwingUtilities.updateComponentTreeUI(window);
-                applyEditorColors(window, dark);
+                updateControlColors(window);
                 window.repaint();
             }
         } catch (Exception e) {
@@ -69,17 +55,25 @@ public final class ThemeUtility {
         }
     }
 
-    protected static void applyEditorColors(Component component, boolean dark) {
-        if (component instanceof JTextArea) {
-            JTextArea textArea = (JTextArea)component;
-            textArea.setBackground(dark ? new Color(0x282A36) : Color.WHITE);
-            textArea.setForeground(dark ? new Color(0xF8F8F2) : Color.BLACK);
-            textArea.setCaretColor(dark ? new Color(0xF8F8F2) : Color.BLACK);
-            textArea.setSelectionColor(dark ? new Color(0x44475A) : new Color(0xB5D5FF));
+    protected static void updateControlColors(Component component) {
+        if (component instanceof JTextField) {
+            component.setBackground(UIManager.getColor("TextField.background"));
+            Color foreground = UIManager.getColor(component.isEnabled() ? "TextField.foreground" : "TextField.disabledForeground");
+            if (foreground != null) component.setForeground(foreground);
+        } else if (component instanceof JTextArea && !component.getClass().getName().startsWith("org.fife.")) {
+            component.setBackground(UIManager.getColor("TextArea.background"));
+            Color foreground = UIManager.getColor(component.isEnabled() ? "TextArea.foreground" : "TextArea.disabledForeground");
+            if (foreground != null) component.setForeground(foreground);
+        }
+        if (component instanceof JComponent) {
+            JComponent jComponent = (JComponent)component;
+            if (jComponent.getBorder() instanceof TitledBorder) {
+                ((TitledBorder)jComponent.getBorder()).setTitleColor(UIManager.getColor("Label.foreground"));
+            }
         }
         if (component instanceof Container) {
             for (Component child : ((Container)component).getComponents()) {
-                applyEditorColors(child, dark);
+                updateControlColors(child);
             }
         }
     }

@@ -76,12 +76,7 @@ public class AbstractTextPage extends JPanel implements LineNumberNavigable, Con
         inputMap.put(ctrlC, "none");
         inputMap.put(ctrlV, "none");
 
-        try {
-            Theme theme = Theme.load(getClass().getClassLoader().getResourceAsStream("rsyntaxtextarea/themes/eclipse.xml"));
-            theme.apply(textArea);
-        } catch (IOException e) {
-            assert ExceptionUtil.printStackTrace(e);
-        }
+        applyEditorTheme();
 
         scrollPane = new RTextScrollPane(textArea);
         scrollPane.setFoldIndicatorEnabled(true);
@@ -140,6 +135,18 @@ public class AbstractTextPage extends JPanel implements LineNumberNavigable, Con
     }
 
     protected RSyntaxTextArea newSyntaxTextArea() { return new RSyntaxTextArea(); }
+
+    protected void applyEditorTheme() {
+        String themePath = Boolean.TRUE.equals(UIManager.get("JDGUI.darkTheme"))
+                ? "org/fife/ui/rsyntaxtextarea/themes/dark.xml"
+                : "rsyntaxtextarea/themes/eclipse.xml";
+        try {
+            Theme theme = Theme.load(getClass().getClassLoader().getResourceAsStream(themePath));
+            theme.apply(textArea);
+        } catch (IOException e) {
+            assert ExceptionUtil.printStackTrace(e);
+        }
+    }
 
     public String getText() { return textArea.getText(); }
 
@@ -415,6 +422,7 @@ public class AbstractTextPage extends JPanel implements LineNumberNavigable, Con
 
     // --- PreferencesChangeListener --- //
     public void preferencesChanged(Map<String, String> preferences) {
+        applyEditorTheme();
         String fontSize = preferences.get(FONT_SIZE_KEY);
 
         if (fontSize != null) {
