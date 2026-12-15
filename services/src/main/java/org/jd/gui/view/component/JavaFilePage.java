@@ -71,11 +71,19 @@ public class JavaFilePage extends TypePage {
         }
 
         public void enterImportDeclaration(JavaParser.ImportDeclarationContext ctx) {
-            List<TerminalNode> identifiers = ctx.qualifiedName().Identifier();
+            List<TerminalNode> identifiers = new java.util.ArrayList<>(ctx.qualifiedName().Identifier());
+            boolean staticImport = ctx.getChild(1).getText().equals("static");
+            String memberName = null;
+            if (staticImport && identifiers.size() > 1) {
+                memberName = identifiers.remove(identifiers.size() - 1).getSymbol().getText();
+            }
             String internalTypeName = concatIdentifiers(identifiers);
             String typeName = identifiers.get(identifiers.size()-1).getSymbol().getText();
 
             nameToInternalTypeName.put(typeName, internalTypeName);
+            if (memberName != null) {
+                nameToInternalTypeName.put(memberName, internalTypeName);
+            }
         }
 
         public void enterClassDeclaration(JavaParser.ClassDeclarationContext ctx) { enterTypeDeclaration(ctx); }
@@ -249,7 +257,10 @@ public class JavaFilePage extends TypePage {
         }
 
         public void enterImportDeclaration(JavaParser.ImportDeclarationContext ctx) {
-            List<TerminalNode> identifiers = ctx.qualifiedName().Identifier();
+            List<TerminalNode> identifiers = new java.util.ArrayList<>(ctx.qualifiedName().Identifier());
+            if (ctx.getChild(1).getText().equals("static") && identifiers.size() > 1) {
+                identifiers.remove(identifiers.size() - 1);
+            }
             int position = identifiers.get(0).getSymbol().getStartIndex();
             String internalTypeName = concatIdentifiers(identifiers);
 

@@ -52,6 +52,7 @@ import java.util.*;
 import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.FutureTask;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
@@ -609,24 +610,22 @@ public class MainController implements API {
         mainView.addMainPanel(title, icon, tip, component);
 
         if (component instanceof ContentIndexable) {
-            Future<Indexes> futureIndexes = executor.submit(() -> {
-                Indexes indexes = ((ContentIndexable)component).index(this);
-
-                SwingUtil.invokeLater(() -> {
-                    // Fire 'indexesChanged' event
-                    Collection<Future<Indexes>> collectionOfFutureIndexes = getCollectionOfFutureIndexes();
-                    for (IndexesChangeListener listener : containerChangeListeners) {
-                        listener.indexesChanged(collectionOfFutureIndexes);
-                    }
-                    if (currentPage instanceof IndexesChangeListener) {
-                        ((IndexesChangeListener) currentPage).indexesChanged(collectionOfFutureIndexes);
-                    }
-                });
-
-                return indexes;
-            });
-
+            FutureTask<Indexes> futureIndexes = new FutureTask<Indexes>(() -> ((ContentIndexable)component).index(this)) {
+                @Override
+                protected void done() {
+                    SwingUtil.invokeLater(() -> {
+                        Collection<Future<Indexes>> collectionOfFutureIndexes = getCollectionOfFutureIndexes();
+                        for (IndexesChangeListener listener : containerChangeListeners) {
+                            listener.indexesChanged(collectionOfFutureIndexes);
+                        }
+                        if (currentPage instanceof IndexesChangeListener) {
+                            ((IndexesChangeListener)currentPage).indexesChanged(collectionOfFutureIndexes);
+                        }
+                    });
+                }
+            };
             component.putClientProperty("indexes", futureIndexes);
+            executor.execute(futureIndexes);
         }
     }
 

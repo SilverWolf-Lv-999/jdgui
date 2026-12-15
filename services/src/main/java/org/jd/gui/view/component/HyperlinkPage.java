@@ -29,7 +29,7 @@ public abstract class HyperlinkPage extends TextPage {
             int lastModifiers = -1;
 
             public void mouseClicked(MouseEvent e) {
-                if ((e.getClickCount() == 1) && ((e.getModifiers() & (Event.ALT_MASK|Event.META_MASK|Event.SHIFT_MASK)) == 0)) {
+                if ((e.getClickCount() == 1) && e.isControlDown() && ((e.getModifiers() & (Event.ALT_MASK|Event.META_MASK|Event.SHIFT_MASK)) == 0)) {
                     int offset = textArea.viewToModel(new Point(e.getX(), e.getY()));
                     if (offset != -1) {
                         Map.Entry<Integer, HyperlinkData> entry = hyperlinks.floorEntry(offset);
@@ -49,7 +49,7 @@ public abstract class HyperlinkPage extends TextPage {
                     lastY = e.getY();
                     lastModifiers = e.getModifiers();
 
-                    if ((e.getModifiers() & (Event.ALT_MASK|Event.META_MASK|Event.SHIFT_MASK)) == 0) {
+                    if (e.isControlDown() && ((e.getModifiers() & (Event.ALT_MASK|Event.META_MASK|Event.SHIFT_MASK)) == 0)) {
                         int offset = textArea.viewToModel(new Point(e.getX(), e.getY()));
                         if (offset != -1) {
                             Map.Entry<Integer, HyperlinkData> entry = hyperlinks.floorEntry(offset);
